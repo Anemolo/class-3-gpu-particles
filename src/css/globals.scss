@@ -1,0 +1,306 @@
+@use "./abstracts";
+
+.font-notch {
+  font-family: "Stack Sans Notch", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.font-sora {
+  font-family: "Sora", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+
+$sora: "Sora", sans-serif;
+$notch: "Stack Sans Notch", sans-serif;
+
+body, html {
+  background: #230203;
+  font-family: $sora;
+}
+
+#canvas-wrapper {
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+}
+
+
+
+.nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 64px;
+  padding-bottom: 140px;
+}
+
+.nav-item, .nav-link {
+  text-transform: uppercase;
+  color: white;
+}
+
+main {
+  position: relative;
+  z-index: 0;
+}
+.hero {
+  position: relative;
+  z-index: 0;
+  padding-bottom: 20rem;
+}
+
+
+$scroll-padding: 50vh;
+.bg-wrapper {
+  position: sticky;
+  top: -$scroll-padding;
+  width: 100%;
+  height: 0px;
+  z-index: -1;
+}
+.hero-bg {
+  padding: 0 64px;
+  height: calc(100vh + #{$scroll-padding});
+  width: 100%;
+    position: absolute;
+    top: 0;
+  z-index: -1;
+  background: abstracts.smooth-gradient(
+    (#230203, #FF7255, #ffffff),
+    180deg,
+    3
+  );
+    // linear-gradient(#ff0000, #ffffff);
+}
+
+.hero-eyebrow {
+  font-size: 16px;
+  text-transform: uppercase;
+  text-align: center;
+  color: white;
+}
+
+.hero-title {
+  font-size: 96px;
+  font-weight: bold;
+  text-align: center;
+  color: white;
+  max-width: 10.5em;
+  margin: 0 auto;
+  line-height: 0.95;
+  padding-bottom: 1.5em;
+  font-family: $notch;
+  font-weight: 800;
+}
+
+.hero-image {
+  position: relative;
+  overflow: hidden;
+  width: 80%;
+  margin: 0 auto;
+  background: red;
+  aspect-ratio: 2/1;
+}
+
+.projects {
+  padding: 0 64px;
+  padding-bottom: 120px;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+
+}
+
+.section-header {
+  padding-bottom: 64px;
+}
+.projects .section-header {
+  grid-column: span 10;
+}
+.section-title,  
+.section-subtitle
+{
+  text-transform: uppercase;
+  font-size: 20px;
+  font-weight: 700;
+  span {
+    opacity: 0.5;
+  }
+}
+
+.project-item {
+  grid-column: span 8;
+  padding-bottom: 128px;
+}
+.project-item-right {
+  grid-column: 3 / span 8;
+}
+.project-image {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1 / 0.7;
+  background: red;
+}
+.project-info {
+  padding-top: 48px;
+}
+.project-eyebrow {
+  text-transform: uppercase;
+  font-size: 16px;
+  padding-bottom: 12px;
+  font-weight: 700;
+}
+.project-title {
+  font-size: 64px;
+  font-family: $notch;
+  font-weight: 300;
+}
+
+.gallery-header {
+  text-align: center;
+}
+.gallery {
+  padding: 0 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 128px;
+}
+.gallery-column {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.hero-image img,
+.project-image img,
+.gallery-item img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-item-square {
+  &:before {
+    content: "";
+    display: block;
+    width: 100%;
+    padding-bottom: calc(100% + 32px);
+  }
+  background: black;
+}
+
+.gallery-item-rect {
+  aspect-ratio: 2 / 1;
+  background: black;
+}
+
+.gallery-item-minis {
+  overflow: visible;
+  display: flex;
+  gap: 32px;
+}
+.gallery-item-mini {
+  &:before {
+    content: "";
+    display: block;
+    width: 100%;
+    padding-bottom: calc(100% + 16px);
+  }
+  background: black;
+}
+
+.text-16 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.text-96 {
+  font-size: 96px;
+  font-weight: 600;
+}
+
+.text-center {
+  text-align: center;
+}
+.uppercase {
+  text-transform: uppercase;
+}
+.button {
+  background: white;
+  padding: 16px 48px;
+  border-radius: 999px;
+}
+
+
+.footer-bg {
+
+  width: 100%;
+  height: 200%;
+  position: absolute;
+    z-index: -1;
+    bottom: 0;
+    right: 0;
+    left: 0;
+  background: abstracts.smooth-gradient(
+    (#230203, #FF7255, #ffffff00),
+    0deg,
+    3
+    );
+}
+footer {
+  position: relative;
+  
+  padding: 12px 64px;
+  .text-16 {
+    color: white;
+    padding-bottom: 1rem;
+  }
+  .title {
+    color: white;
+    max-width: 8em;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+  font-family: $notch;
+  font-weight: 800;
+  }
+  .button {
+    margin: 0 auto;
+    display: block;
+  }
+}
+.footer-info-list {
+  padding-top: 64px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  color: white;
+
+  li:last-of-type {
+    text-align: right;
+  }
+}
+
+.copyright {
+  font-size: 1.4em;
+  line-height: 1em;
+  transform: translate(0px, 4px);
+  display: inline-block;
+}

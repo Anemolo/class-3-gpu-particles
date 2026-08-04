@@ -1,0 +1,113 @@
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { Pane } from 'tweakpane'
+
+import {lenis} from "./lenis.js";
+import gsap from 'gsap'
+import {debounce, waitForAssets} from "./utils"
+
+export function setupEngine(project){
+  const wrapper = document.getElementById("canvas-wrapper");
+  const canvas = document.getElementById("canvas")
+
+  const scene = new THREE.Scene()
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+  const renderer = new THREE.WebGLRenderer({ antialias: true, canvas, alpha: true })
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+
+  camera.position.set(0, 0, 50)
+
+
+  const vp = {
+    canvas: {
+      width: wrapper.offsetWidth,
+      height: wrapper.offsetHeight,
+      dpr: Math.min(window.devicePixelRatio, 2)
+    },
+    scene: {
+      width: 1,
+      height: 1
+    },
+    screen: {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    },
+    resized: true,
+  }
+
+
+
+  const engine = {
+    renderer, scene, camera, vp, canvas, wrapper, lenis
+  }
+
+  function onResize() {
+    vp.screen.width = window.innerWidth;
+    vp.screen.height = window.innerHeight;
+    vp.resized = true;
+  }
+
+  const debouncedOnResize = debounce(onResize);
+
+  function getViewSizeAtDepth(
+    camera,
+    depth 
+  ) {
+    const height =
+      2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * depth;
+
+    const width = height * camera.aspect;
+
+    return { width, height };
+  }
+
+
+  function tick(time){
+
+    if(vp.resized){
+
+
+      vp.canvas.width = wrapper.offsetWidth;
+      vp.canvas.height = wrapper.offsetHeight;
+
+      let pixelRatio = Math.min(window.devicePixelRatio, 2);
+
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(vp.canvas.width, vp.canvas.height, false);
+
+      let aspect = vp.canvas.width / vp.canvas.height;
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+
+
+      const viewSize = getViewSizeAtDepth(camera, camera.position.z);
+
+      vp.scene.width = viewSize.width;
+      vp.scene.height = viewSize.height;
+
+      project.resize(engine);
+
+      vp.resized = false;
+
+    }
+
+    lenis.raf(time * 1000); // Convert time from seconds to milliseconds
+    project.tick(engine, time);
+    renderer.render(scene, camera)
+  }
+
+
+  // Start 
+  async function start(){
+    await waitForAssets();
+
+    project.init(engine);
+    window.addEventListener('resize', debouncedOnResize);
+    gsap.ticker.add(tick)
+  }
+  return start;
+}
+
+
+

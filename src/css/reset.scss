@@ -1,0 +1,75 @@
+*,
+:after,
+:before {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  margin: 0;
+}
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  -moz-appearance: none;
+  &::-ms-expand {
+    display: none;
+  }
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+input:-webkit-autofill + label + .submit,
+input:-webkit-autofill:hover + label + .submit,
+input:-webkit-autofill:focus + label + .submit {
+  color: var(--color-black) !important;
+}
+button {
+  font-family: inherit;
+  border: 0 solid #ffffff00;
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+ol {
+  // padding-inline-start: 2.5rem;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  font-weight: unset;
+  font-size: unset;
+  margin: 0;
+}
+
+svg {
+  // nuxt-icon override
+  margin-bottom: 0 !important;
+}
+
+input,
+select,
+textarea {
+  outline: none;
+}
