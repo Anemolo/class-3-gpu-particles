@@ -6,6 +6,7 @@ const uTime = new THREE.Uniform(0);
 let elements = [];
 let planes = [];
 
+  const pane = new Pane();
 export function init(engine){
   const geometry = new THREE.PlaneGeometry(1, 1, 30, 30);
 
@@ -27,7 +28,6 @@ export function init(engine){
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uTime, 
-      uProgress: new THREE.Uniform(0),
         tMap: new THREE.Uniform(texture),
         uPlaneSize: new THREE.Uniform(new THREE.Vector2(1, 1)),
         uImageSize: new THREE.Uniform(new THREE.Vector2(
@@ -38,27 +38,21 @@ export function init(engine){
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       varying vec4 uDebug;
-      uniform float uProgress;
 
       void main() {
         vec3 pos = position;
         vUv = uv;
-        // float gradient = smoothstep(0.  + gradient * 0.3, 0.8 + gradient * 0.2 , 0.5);
-        float gradient = smoothstep(uv.y * .5 , uv.y * 0.5 + 0.5 , uProgress);
 
-        pos.z += gradient * 10.;
-         uDebug.x = gradient;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       uniform float uTime;
-      uniform float uProgress;
-      varying vec4 uDebug;
       uniform sampler2D tMap;
       uniform vec2 uPlaneSize;
       uniform vec2 uImageSize;
+      varying vec4 uDebug;
 
       vec2 getCoverUv(vec2 uv, vec2 planeSize, vec2 imageSize) {
         float planeAspect = planeSize.x / planeSize.y;
@@ -77,13 +71,23 @@ export function init(engine){
         vec2 correctedUv = getCoverUv(vUv, uPlaneSize, uImageSize);
         vec4 tex = texture2D(tMap, correctedUv);
 
-        color = vec3(uDebug.x);
         color = vec3(tex.rgb);
+
+        float animation = 0.3;
+        color = vec3(animation);
+
         gl_FragColor = vec4(color, 1.0);
       }
     `
   });
 
+
+  // pane.addBinding(material.uniforms.uProgress, "value", {
+  //   label: "Progress",
+  //   min: 0,
+  //   max: 1,
+  //   step: 0.01
+  // });
     let plane = new THREE.Mesh(geometry, material);
 
     group.add(plane);
@@ -119,4 +123,5 @@ export function tick(engine, time){
   group.position.y = pixelToView(engine.lenis.scroll, engine.vp);
   uTime.value = time;
 }
+
 
