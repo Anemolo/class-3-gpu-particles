@@ -36,16 +36,31 @@ export function setupEngine(project){
     resized: true,
   }
 
+  const interaction = {
+    mouse: { 
+      x: -100,
+      y: -100,
+    }
+
+  }
+
 
 
   const engine = {
-    renderer, scene, camera, vp, canvas, wrapper, lenis
+    renderer, scene, camera, vp, canvas, wrapper, lenis, interaction
   }
 
   function onResize() {
     vp.screen.width = window.innerWidth;
     vp.screen.height = window.innerHeight;
     vp.resized = true;
+  }
+
+  function onPointerMove(ev){
+
+    interaction.mouse.x = ev.clientX / vp.screen.width;
+    interaction.mouse.y = ev.clientY / vp.screen.height;
+
   }
 
   const debouncedOnResize = debounce(onResize);
@@ -100,10 +115,15 @@ export function setupEngine(project){
 
   // Start 
   async function start(){
-    await waitForAssets();
+    const waiting = waitForAssets();
+    const projectWaiting = project.load ? project.load() : Promise.resolve();
 
-    project.init(engine);
+    await waiting;
+    const projectData = await projectWaiting;
+
+    project.init(engine, projectData);
     window.addEventListener('resize', debouncedOnResize);
+    window.addEventListener('pointermove', onPointerMove);
     gsap.ticker.add(tick)
   }
   return start;

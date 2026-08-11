@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "format": "mtsdf",
+  "metadataFormat": "osf",
+  "pxRange": 64,
+  "family": {
+    "name": "Chelsea Market",
+    "source": "local",
+    "file": "chelsea-market-regular.ttf"
+  },
+  "styles": [
+    {
+      "name": "Regular",
+      "size": 92
+    }
+  ],
+  "charset": {
+    "name": "regular",
+    "characters": " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890.,!?'#()-\""
+  },
+  "outputDir": "."
+}
