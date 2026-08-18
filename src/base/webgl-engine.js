@@ -11,13 +11,12 @@ export function setupEngine(project){
   const canvas = document.getElementById("canvas")
 
   const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000)
   const renderer = new THREE.WebGLRenderer({ antialias: true, canvas, alpha: true })
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 
   camera.position.set(0, 0, 50)
-
 
   const vp = {
     canvas: {

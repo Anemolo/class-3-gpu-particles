@@ -5,199 +5,77 @@ import {BMFontLoader, Text2DGeometry, createText2DMaterial} from "../../base/fon
 
 let uTime = new THREE.Uniform(0)
 
-let slideData = [];
+const geometry = new THREE.PlaneGeometry();
+const material = new THREE.MeshBasicMaterial({ color: 0xff0000, transparent: true });
 
-let slideIndex = -1;
-let scrollGroup = new THREE.Object3D();
+
+  const particleCount = 3000;
+
+  const particles = [];
+
+
+const temp = new THREE.Vector3();
+function createRandomPosition(engine){
+  temp.x = engine.interaction.mouse.x * engine.vp.scene.width -  engine.vp.scene.width/2;
+  temp.y = -engine.interaction.mouse.y * engine.vp.scene.height +  engine.vp.scene.height/2;
+  temp.x += Math.random() - 0.5;
+  temp.y += Math.random() - 0.5;
+  return temp; 
+}
+
 
 export function init(engine, loadData){
 
-  let slides = Array.from(document.querySelectorAll('.slide'));
-
-  slideData = slides.map(( slide, i ) =>{
-    let imageEle = slide.querySelector('img');
-    let textEle = slide.querySelector('p');
 
 
-    const texture = new THREE.Texture(imageEle);
-
-    texture.generateMipmaps = false;
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.needsUpdate = true;
-
-    // background
-    const geometry = new THREE.PlaneGeometry(1,1);
-
-  const material = new THREE.ShaderMaterial({
-    transparent: true,
-    uniforms: {
-      uTime, 
-      uProgress: new THREE.Uniform(i === 0 ? 0.3 : 0.),
-      uScaleProgress: new THREE.Uniform(i === 0 ? 0.7 : 0.5),
-        tMap: new THREE.Uniform(texture),
-        uPlaneSize: new THREE.Uniform(new THREE.Vector2(1, 1)),
-        uImageSize: new THREE.Uniform(new THREE.Vector2(
-          imageEle.naturalWidth,
-          imageEle.naturalHeight
-        ))
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      varying vec4 uDebug;
-      uniform float uProgress;
-
-      void main() {
-        vec3 pos = position;
-        vUv = uv;
-
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec2 vUv;
-      uniform float uTime;
-      uniform float uProgress;
-      uniform float uScaleProgress;
-      varying vec4 uDebug;
-      uniform sampler2D tMap;
-      uniform vec2 uPlaneSize;
-      uniform vec2 uImageSize;
-
-      vec2 getCoverUv(vec2 uv, vec2 planeSize, vec2 imageSize) {
-        float planeAspect = planeSize.x / planeSize.y;
-        float imageAspect = imageSize.x / imageSize.y;
-
-        vec2 scale = vec2(
-          min(planeAspect / imageAspect, 1.0),
-          min(imageAspect / planeAspect, 1.0)
-        );
-
-        return (uv - 0.5) * scale + 0.5;
-      }
-
-      void main() {
-        vec2 animatedUv = ( vUv - 0.5 ) * (uScaleProgress ) + 0.5;
-
-        vec2 correctedUv = getCoverUv(animatedUv , uPlaneSize, uImageSize);
-        vec4 tex = texture2D(tMap, correctedUv);
-
-
-        vec2 scale = vec2(
-          min(uPlaneSize.x / uPlaneSize.y, 1.0),
-          min(uPlaneSize.y / uPlaneSize.x, 1.0)
-        );
-        vec2 fit = (vUv - 0.5) * scale;
-
-        
-        float angle = atan(fit.y, fit.x);
-        float wave = sin(angle * 8. + uTime + uProgress * 3.14 * 4.) * 0.5 + 0.5;
-
-        float waveSize = 0.1;
-        wave =  wave * waveSize;
-
-        float circle = length(fit) + wave * (1.-uProgress);
-        float alpha = step(max(0.,  0.8  * (1.- uProgress )) , circle);
-
-        vec3 color = vec3(tex.rgb);
-        gl_FragColor = vec4(color, alpha);
-      }
-    `
-  });
-
+  for(let i =0; i < particleCount; i++){
     const mesh = new THREE.Mesh(geometry, material);
+    engine.scene.add(mesh);
+    const initialPos = createRandomPosition(engine);
 
-    // slideGroup.add(textMesh);
+    mesh.scale.setScalar( Math.random());
+    mesh.position.x = initialPos.x;
+    mesh.position.y = initialPos.y;
+    mesh.position.z = 1;
+    mesh.renderOrder = 100;
 
-    const slideGroup = new THREE.Object3D();
-    slideGroup.position.z = i * 0.001;
-
-    slideGroup.add(mesh);
-
-    scrollGroup.add(slideGroup);
-    engine.scene.add(scrollGroup);
-    // if(i !== slideIndex){
-    //   mesh.visible = false;
-    //   textMesh.visible = false;
-    // }
-
-    return {
-      elements: {
-        image: imageEle,
-      },
-      meshes: {
-        image: mesh,
-      }
+    const particleData = {
+      mesh,
+      life: 100 * Math.random(),
     };
-  })
 
-
-  window.addEventListener('click', ()=>{
-    let nextSlideIndex = slideIndex + 1.;
-    if(nextSlideIndex > 4) return
-
-
-    const currentSlide = slideData[slideIndex];
-    const nextSlide = slideData[nextSlideIndex];
-
-
-    const t1 = gsap.timeline();
-
-    // t1.fromTo(nextSlide.meshes.text.material.uniforms.uProgress, {value: 0}, {
-    //   duration: 3,
-    //   value: 1,
-    //   ease: 'none'
-    // }, 0);
-
-    t1.to(nextSlide.meshes.image.material.uniforms.uProgress,  {
-      duration: 1,
-      value: 1,
-      ease: 'power2.out'
-    }, 0);
-
-    t1.to(nextSlide.meshes.image.material.uniforms.uScaleProgress,  {
-      duration: 1.5,
-      value: 1,
-      ease: 'power2.out'
-    }, 0);
-
-    slideIndex += 1.;
-
-  })
-}
-
-// Mapping works by finding values we know we have in common
-function pixelToView(value, vp){
-  return (value / vp.canvas.width) * vp.scene.width;
-}
-
-function elementToMesh(engine, element, plane){
-
-    let rect = element.getBoundingClientRect()
-
-    plane.scale.x = pixelToView(rect.width, engine.vp)
-    plane.scale.y = pixelToView(rect.height, engine.vp)
-
-    plane.position.x = pixelToView(rect.x, engine.vp) - engine.vp.scene.width/2 + plane.scale.x/2
-    plane.position.y = -(pixelToView(rect.y + engine.lenis.scroll, engine.vp) - engine.vp.scene.height/2 + plane.scale.y/2)
-    
-    if(plane.material.uniforms.uPlaneSize)
-      plane.material.uniforms.uPlaneSize.value.set(engine.vp.scene.width, engine.vp.scene.height)
+    particles.push(particleData);
+  }
 }
 
 export function resize(engine){
 
-  slideData.forEach(( data, i )=>{
-    elementToMesh(engine, data.elements.image, data.meshes.image);
-  })
 
 }
 
 export function tick(engine, time){
 
-  scrollGroup.position.y = pixelToView(engine.lenis.scroll, engine.vp);
-  uTime.value = time;
 
+    particles.forEach(particle =>{
+
+      if(particle.life <= 0){
+
+        const initialPos = createRandomPosition(engine);
+
+        particle.mesh.position.x = initialPos.x;
+        particle.mesh.position.y = initialPos.y;
+
+        particle.life = 100;
+      } else {
+        particle.life -= 1; 
+      }
+
+      particle.mesh.position.x += 0.1 * ( Math.random() - 0.5 );
+      particle.mesh.position.y += 0.1 * ( Math.random() - 0.5 );
+
+      particle.mesh.scale.setScalar(1.-Math.abs( ( particle.life / 100 ) * 2. - 1. ))
+
+    })
 }
 
 

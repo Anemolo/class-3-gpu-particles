@@ -206,8 +206,8 @@ export function createText2DMaterial(atlas: THREE.Texture){
   `,
 
     transparent: true,
-    depthTest: false,
-    depthWrite: false,
+    depthTest: true,
+    depthWrite: true,
     side: THREE.DoubleSide,
   });
 }
